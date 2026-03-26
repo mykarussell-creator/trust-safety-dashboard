@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trust & Safety — Opendoor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --bg:        #0D0F14;
+  --surface:   #13161E;
+  --surface2:  #1A1E28;
+  --border:    rgba(255,255,255,0.07);
+  --border2:   rgba(255,255,255,0.12);
+  --text:      #E8EAF0;
+  --muted:     #6B7185;
+  --faint:     #3D4259;
+  --accent:    #4F7FFF;
+  --accent2:   #1A3A7A;
+  --red:       #E05555;
+  --red-bg:    rgba(224,85,85,0.12);
+  --amber:     #F59E0B;
+  --amber-bg:  rgba(245,158,11,0.12);
+  --green:     #34D399;
+  --green-bg:  rgba(52,211,153,0.10);
+  --purple:    #A78BFA;
+  --font-ui:   'Sora', sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 28px;
+  height: 52px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-icon {
+  width: 26px;
+  height: 26px;
+  background: var(--accent);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-icon svg { width: 14px; height: 14px; }
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.3px;
+}
+
+.brand-sep {
+  width: 1px;
+  height: 18px;
+  background: var(--border2);
+  margin: 0 4px;
+}
+
+.brand-section {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.5px;
+}
+
+.topbar-nav {
+  display: flex;
+  gap: 2px;
+  margin-left: 8px;
+}
+
+.nav-tab {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border: none;
+  background: none;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  letter-spacing: 0.2px;
+}
+
+.nav-tab:hover { background: var(--surface2); color: var(--text); }
+.nav-tab.active { background: var(--accent2); color: var(--accent); }
+
+.topbar-right {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.grain-group {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  padding: 2px;
+}
+
+.grain-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 10px;
+  border: none;
+  background: none;
+  border-radius: 3px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.15s;
+  letter-spacing: 0.3px;
+}
+
+.grain-btn.active {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+select.topbar-select {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 5px 10px;
+  border: 1px solid var(--border2);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--muted);
+  cursor: pointer;
+  outline: none;
+  min-width: 130px;
+}
+
+.btn-refresh {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 12px;
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s;
+  letter-spacing: 0.4px;
+}
+
+.btn-refresh:hover { background: var(--accent2); }
+.btn-refresh svg { width: 12px; height: 12px; }
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: pulse 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.status-text {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* ── CONTENT ── */
+.content {
+  padding: 22px 28px;
+  flex: 1;
+}
+
+/* ── KPI ROW ── */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.kpi:hover { border-color: var(--border2); }
+
+.kpi-accent-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+
+.kpi-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.kpi-value {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -1px;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.delta-red { background: var(--red-bg); color: var(--red); }
+.delta-green { background: var(--green-bg); color: var(--green); }
+.delta-amber { background: var(--amber-bg); color: var(--amber); }
+.delta-neutral { color: var(--muted); }
+
+/* ── GRID ── */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.col-full { grid-column: 1 / -1; }
+
+/* ── PANEL ── */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.2px;
+}
+
+.panel-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.panel-body {
+  padding: 16px 18px;
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  padding: 3px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.4px;
+}
+
+.badge-blue { background: rgba(79,127,255,0.15); color: var(--accent); }
+.badge-red  { background: var(--red-bg); color: var(--red); }
+.badge-green { background: var(--green-bg); color: var(--green); }
+.badge-amber { background: var(--amber-bg); color: var(--amber); }
+
+/* ── TABLE ── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table thead th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  padding: 8px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.data-table thead th:not(:first-child) { text-align: right; }
+
+.data-table tbody td {
+  padding: 9px 14px;
+  color: var(--text);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  font-size: 12px;
+}
+
+.data-table tbody td:not(:first-child) { text-align: right; font-family: var(--font-mono); font-size: 11px; }
+
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* Market name cell */
+.market-cell {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.market-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+/* Risk bar */
+.risk-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.risk-bar-bg {
+  width: 48px;
+  height: 4px;
+  background: var(--faint);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.risk-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+}
+
+/* Type pill */
+.type-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 3px;
+  font-weight: 500;
+}
+
+/* Legend */
+.legend {
+  display: flex;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+
+.legend-item { display: flex; align-items: center; gap: 5px; }
+.legend-swatch { width: 8px; height: 8px; border-radius: 1px; }
+
+/* Donut wrapper */
+.donut-wrap {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.donut-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 120px;
+}
+
+.donut-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.donut-label-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.donut-label-val { color: var(--text); font-weight: 500; }
+
+/* Tier gauge */
+.tier-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tier-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.tier-label { color: var(--muted); min-width: 54px; }
+.tier-bar-bg { flex: 1; height: 6px; background: var(--faint); border-radius: 3px; overflow: hidden; }
+.tier-bar-fill { height: 100%; border-radius: 3px; }
+.tier-count { color: var(--text); min-width: 32px; text-align: right; }
+
+/* Loading */
+.loader {
+  position: fixed;
+  inset: 0;
+  background: rgba(13,15,20,0.85);
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.loader.on { display: flex; }
+
+.loader-ring {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--faint);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.loader-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Error */
+.err-bar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background: var(--red-bg);
+  border: 1px solid rgba(224,85,85,0.3);
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--red);
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+}
+
+.err-bar.on { display: flex; }
+
+/* Skeleton */
+.skel {
+  background: linear-gradient(90deg, var(--surface2) 25%, var(--faint) 50%, var(--surface2) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  border-radius: 3px;
+}
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+/* Source breakdown mini-bars */
+.source-list { display: flex; flex-direction: column; gap: 8px; }
+
+.source-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.source-name { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.source-bg { height: 4px; background: var(--faint); border-radius: 2px; overflow: hidden; }
+.source-fill { height: 100%; border-radius: 2px; background: var(--accent); }
+.source-val { color: var(--text); text-align: right; }
+
+/* Signal tile */
+.signal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.signal-tile {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.signal-tile-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.signal-tile-val {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.signal-tile-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Timestamp */
+.ts { font-family: var(--font-mono); font-size: 10px; color: var(--faint); }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text" id="loader-msg">Querying Snowflake…</div>
+</div>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 14 14" fill="none">
+        <path d="M7 1.5L12.5 5v7H1.5V5L7 1.5z" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>
+        <rect x="4.5" y="8.5" width="5" height="4.5" rx="0.5" stroke="#fff" stroke-width="1.1"/>
+      </svg>
+    </div>
+    <span class="brand-name">Opendoor</span>
+    <div class="brand-sep"></div>
+    <span class="brand-section">trust &amp; safety</span>
+  </div>
+
+  <div class="topbar-nav">
+    <button class="nav-tab active" data-view="overview">Overview</button>
+    <button class="nav-tab" data-view="incidents">Incidents</button>
+    <button class="nav-tab" data-view="fraud">Fraud / Scams</button>
+    <button class="nav-tab" data-view="risk">Risk Assessments</button>
+    <button class="nav-tab" data-view="markets">Markets</button>
+  </div>
+
+  <div class="topbar-right">
+    <div class="grain-group">
+      <button class="grain-btn active" data-grain="week">W</button>
+      <button class="grain-btn" data-grain="month">M</button>
+      <button class="grain-btn" data-grain="quarter">Q</button>
+    </div>
+
+    <select class="topbar-select" id="market-sel">
+      <option value="">All Markets</option>
+    </select>
+
+    <button class="btn-refresh" onclick="load()">
+      <svg viewBox="0 0 12 12" fill="none"><path d="M10.5 6A4.5 4.5 0 112 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M10.5 6V3.5M10.5 6H8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      refresh
+    </button>
+
+    <div style="display:flex;align-items:center;gap:5px">
+      <div class="status-dot" id="status-dot"></div>
+      <span class="status-text" id="status-text">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="content" id="content"></div>
+
+<script>
+const API = 'https://api.anthropic.com/v1/messages';
+const SNOWFLAKE_MCP = 'https://RW35960-OPENDOOR.snowflakecomputing.com/api/v2/databases/dwh/schemas/public/mcp-servers/mcp';
+
+let grain = 'week';
+let market = '';
+let view = 'overview';
+let data = {};
+let charts = {};
+
+/* ── NAV ── */
+document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.nav-tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  view = b.dataset.view;
+  render();
+}));
+
+document.querySelectorAll('.grain-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.grain-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  grain = b.dataset.grain;
+  load();
+}));
+
+document.getElementById('market-sel').addEventListener('change', e => { market = e.target.value; load(); });
+
+/* ── SQL HELPERS ── */
+const mf = () => market ? `AND MARKET_NAME = '${market}'` : '';
+const trunc = () => ({ week: 'week', month: 'month', quarter: 'quarter' }[grain]);
+const lookback = () => ({ week: 3, month: 6, quarter: 12 }[grain]);
+
+/* ── PROMPT BUILDER ── */
+function buildPrompt() {
+  const lbMonths = lookback();
+  const tr = trunc();
+  const mFilter = mf();
+
+  const views = {
+    overview: `
+Run ALL of these SQL queries against Snowflake and return a single JSON object with exactly these keys.
+
+1. "kpi": SELECT
+     COUNT(*) AS total_incidents,
+     SUM(INDICATOR_SCAM) AS total_scams,
+     SUM(INDICATOR_THEFT) AS total_thefts,
+     SUM(INDICATOR_VANDALISM) AS total_vandalism,
+     SUM(PATROL_DISPATCHED::INT) AS total_patrols,
+     SUM(INDICATOR_MOVE_IN) AS total_move_ins,
+     COUNT(DISTINCT MARKET_NAME) AS markets_affected
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+
+2. "trend": SELECT
+     DATE_TRUNC('${tr}', CREATED_AT) AS period,
+     COUNT(*) AS total,
+     SUM(INDICATOR_SCAM) AS scams,
+     SUM(INDICATOR_THEFT) AS thefts,
+     SUM(INDICATOR_VANDALISM) AS vandalism,
+     SUM(INDICATOR_MOVE_IN) AS move_ins,
+     SUM(PATROL_DISPATCHED::INT) AS patrols
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+   GROUP BY 1 ORDER BY 1
+
+3. "by_source": SELECT
+     SOURCE, COUNT(*) AS cnt
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+     AND SOURCE IS NOT NULL
+   GROUP BY 1 ORDER BY cnt DESC LIMIT 8
+
+4. "by_type": SELECT
+     INCIDENT_TYPE, COUNT(*) AS cnt
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+     AND INCIDENT_TYPE IS NOT NULL AND INCIDENT_TYPE != ''
+   GROUP BY 1 ORDER BY cnt DESC LIMIT 10
+
+5. "top_markets": SELECT
+     MARKET_NAME, COUNT(*) AS cnt,
+     SUM(INDICATOR_SCAM) AS scams,
+     SUM(PATROL_DISPATCHED::INT) AS patrols
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE)
+     AND MARKET_NAME IS NOT NULL
+   GROUP BY 1 ORDER BY cnt DESC LIMIT 12
+
+6. "markets_list": SELECT DISTINCT MARKET_NAME
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -6, CURRENT_DATE)
+   ORDER BY 1
+`,
+    incidents: `
+Run ALL of these SQL queries and return JSON with these exact keys.
+
+1. "kpi": same as overview kpi query above.
+
+2. "trend": same as overview trend query.
+
+3. "state_breakdown": SELECT
+     "state" AS status, COUNT(*) AS cnt
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+   GROUP BY 1 ORDER BY cnt DESC
+
+4. "tier_breakdown": SELECT
+     HIGHEST_TIER_SPECIFIC AS tier, COUNT(*) AS cnt
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+     AND HIGHEST_TIER_SPECIFIC IS NOT NULL
+   GROUP BY 1 ORDER BY tier
+
+5. "mode_of_entry": SELECT
+     MODE_OF_ENTRY, COUNT(*) AS cnt
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+     AND MODE_OF_ENTRY IS NOT NULL AND MODE_OF_ENTRY != ''
+   GROUP BY 1 ORDER BY cnt DESC LIMIT 10
+
+6. "by_source": same as overview by_source.
+7. "by_type": same as overview by_type.
+8. "markets_list": same as overview markets_list.
+`,
+    fraud: `
+Run ALL queries and return JSON.
+
+1. "kpi": SELECT
+     COUNT(*) AS total_incidents,
+     SUM(INDICATOR_SCAM) AS scam_reports,
+     DIV0(SUM(INDICATOR_SCAM), COUNT(*)) * 100 AS scam_pct,
+     SUM(INDICATOR_THEFT) AS theft_reports
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+
+2. "scam_trend": SELECT
+     DATE_TRUNC('${tr}', CREATED_AT) AS period,
+     SUM(INDICATOR_SCAM) AS rental_scams,
+     COUNT(CASE WHEN INCIDENT_TYPE LIKE '%scam_rental%' THEN 1 END) AS rental_scam_detail,
+     COUNT(CASE WHEN INCIDENT_TYPE LIKE '%scam_services%' THEN 1 END) AS services_scam,
+     SUM(INDICATOR_THEFT) AS thefts
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+   GROUP BY 1 ORDER BY 1
+
+3. "scam_types": SELECT
+     INCIDENT_TYPE,
+     COUNT(*) AS cnt
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE INDICATOR_SCAM = 1
+     AND CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+   GROUP BY 1 ORDER BY cnt DESC
+
+4. "scam_by_market": SELECT
+     MARKET_NAME,
+     COUNT(*) AS total,
+     SUM(INDICATOR_SCAM) AS scams,
+     DIV0(SUM(INDICATOR_SCAM), COUNT(*)) * 100 AS scam_rate
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE)
+     AND MARKET_NAME IS NOT NULL
+   GROUP BY 1 HAVING total >= 3
+   ORDER BY scams DESC LIMIT 15
+
+5. "customer_trust": SELECT
+     PHONE_TYPE,
+     COUNT(*) AS cnt,
+     AVG(TELESIGN_RISK_SCORE) AS avg_telesign,
+     AVG(EKATA_RISK_SCORE) AS avg_ekata,
+     COUNT(CASE WHEN TELESIGN_RISK_SCORE > 600 THEN 1 END) AS high_risk_ct
+   FROM DWH.ADMIRAL.AX_TRUST
+   WHERE PHONE_TYPE IN ('Mobile', 'VOIP', 'Fixed line', 'Prepaid')
+     AND PHONE_TYPE IS NOT NULL
+   GROUP BY 1 ORDER BY cnt DESC
+
+6. "markets_list": SELECT DISTINCT MARKET_NAME
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -6, CURRENT_DATE) ORDER BY 1
+`,
+    risk: `
+Run ALL queries and return JSON.
+
+1. "ra_summary": SELECT
+     ESCALATION_CATEGORY,
+     COUNT(*) AS cnt,
+     AVG(SCORE) AS avg_score,
+     SUM(INDICATOR_ESCALATION::INT) AS escalated
+   FROM DWH.DW.AX_RISK_ASSESSMENTS
+   WHERE RA_STARTED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE)
+   GROUP BY 1 ORDER BY cnt DESC
+
+2. "ra_trend": SELECT
+     DATE_TRUNC('${tr}', RA_STARTED_AT) AS period,
+     COUNT(*) AS total,
+     SUM(INDICATOR_ESCALATION::INT) AS escalated,
+     AVG(SCORE) AS avg_score,
+     COUNT(CASE WHEN WALK_REC_OVERRIDDEN THEN 1 END) AS walk_overrides
+   FROM DWH.DW.AX_RISK_ASSESSMENTS
+   WHERE RA_STARTED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE)
+   GROUP BY 1 ORDER BY 1
+
+3. "flip_risk": SELECT
+     COUNT(*) AS total_homes,
+     SUM(INDICATOR_INCIDENT) AS had_incident,
+     SUM(INDICATOR_INCIDENT_REPEAT) AS repeat_incident,
+     AVG(EST_FIRST_INCIDENT_PROB) AS avg_first_prob,
+     AVG(EST_REPEATED_INCIDENT_PROB) AS avg_repeat_prob,
+     AVG(INCIDENT_COUNT) AS avg_incidents_per_home
+   FROM DWH.DW.FLIP_INCIDENT_RISK
+
+4. "home_risk_scores": SELECT
+     CASE
+       WHEN EST_FIRST_INCIDENT_PROB < 0.05 THEN 'Low (<5%)'
+       WHEN EST_FIRST_INCIDENT_PROB < 0.15 THEN 'Medium (5-15%)'
+       WHEN EST_FIRST_INCIDENT_PROB < 0.30 THEN 'High (15-30%)'
+       ELSE 'Very High (30%+)'
+     END AS risk_band,
+     COUNT(*) AS homes,
+     AVG(EST_FIRST_INCIDENT_PROB) AS avg_prob
+   FROM DWH.DW.FLIP_INCIDENT_RISK
+   GROUP BY 1 ORDER BY avg_prob
+
+5. "session_reviews": SELECT
+     INCIDENT_LIKELINESS,
+     COUNT(*) AS cnt
+   FROM DWH.ADMIRAL.SESSION_REVIEW
+   WHERE DELETED_AT IS NULL
+   GROUP BY 1 ORDER BY cnt DESC
+
+6. "markets_list": SELECT DISTINCT MARKET_NAME
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -6, CURRENT_DATE) ORDER BY 1
+`,
+    markets: `
+Run ALL queries and return JSON.
+
+1. "market_detail": SELECT
+     MARKET_NAME,
+     COUNT(*) AS total,
+     SUM(INDICATOR_SCAM) AS scams,
+     SUM(INDICATOR_THEFT) AS thefts,
+     SUM(INDICATOR_VANDALISM) AS vandalism,
+     SUM(INDICATOR_MOVE_IN) AS move_ins,
+     SUM(PATROL_DISPATCHED::INT) AS patrols,
+     DIV0(SUM(INDICATOR_SCAM), COUNT(*)) * 100 AS scam_rate,
+     COUNT(CASE WHEN INCIDENT_INDEX > 1 THEN 1 END) AS repeat_incidents
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE)
+     AND MARKET_NAME IS NOT NULL
+   GROUP BY 1 HAVING total >= 2
+   ORDER BY total DESC LIMIT 25
+
+2. "kpi": SELECT
+     COUNT(*) AS total, SUM(INDICATOR_SCAM) AS scams,
+     SUM(INDICATOR_THEFT) AS thefts, SUM(PATROL_DISPATCHED::INT) AS patrols
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE) ${mFilter}
+
+3. "market_trend": SELECT
+     DATE_TRUNC('${tr}', CREATED_AT) AS period,
+     MARKET_NAME,
+     COUNT(*) AS cnt
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE)
+     AND MARKET_NAME IN (
+       SELECT MARKET_NAME FROM DWH.DW.AX_INCIDENT_REPORTS
+       WHERE CREATED_AT >= DATEADD('month', -${lbMonths}, CURRENT_DATE)
+       GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 5
+     )
+   GROUP BY 1, 2 ORDER BY 1, 3 DESC
+
+4. "markets_list": SELECT DISTINCT MARKET_NAME
+   FROM DWH.DW.AX_INCIDENT_REPORTS
+   WHERE CREATED_AT >= DATEADD('month', -6, CURRENT_DATE) ORDER BY 1
+`,
+  };
+
+  const instructions = views[view] || views.overview;
+
+  return `You are a Snowflake SQL analyst. Execute the following queries via the Snowflake MCP tool and return ONLY a raw JSON object — no markdown fences, no explanation, no text before or after.
+
+${instructions}
+
+Return exactly one JSON object with the listed keys. Every key must be present. Arrays for multi-row results, objects for single-row results. Use uppercase column names as keys.`;
+}
+
+/* ── API CALL ── */
+async function callAPI() {
+  const res = await fetch(API, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 8000,
+      messages: [{ role: 'user', content: buildPrompt() }],
+      mcp_servers: [{ type: 'url', url: SNOWFLAKE_MCP, name: 'snowflake' }]
+    })
+  });
+  if (!res.ok) throw new Error('API ' + res.status);
+  const d = await res.json();
+  const raw = d.content.filter(b => b.type === 'text').map(b => b.text).join('\n');
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('No JSON in response');
+  return JSON.parse(m[0]);
+}
+
+/* ── LOAD ── */
+async function load() {
+  showLoader();
+  clearErr();
+  try {
+    data = await callAPI();
+    populateMarkets(data.markets_list || []);
+    render();
+    setStatus('live · ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+  } catch(e) {
+    console.error(e);
+    showErr('Snowflake query failed: ' + e.message);
+    renderSkel();
+    setStatus('error');
+  } finally {
+    hideLoader();
+  }
+}
+
+function populateMarkets(list) {
+  const sel = document.getElementById('market-sel');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">All Markets</option>';
+  list.forEach(r => {
+    const n = r.MARKET_NAME || r.market_name;
+    if (n) sel.innerHTML += `<option value="${n}"${n===cur?' selected':''}>${n}</option>`;
+  });
+}
+
+function setStatus(txt) {
+  document.getElementById('status-text').textContent = txt;
+}
+
+/* ── FORMATTERS ── */
+const f = {
+  n: v => v != null ? (+v).toLocaleString() : '—',
+  pct: v => v != null ? (+v).toFixed(1) + '%' : '—',
+  score: v => v != null ? (+v).toFixed(2) : '—',
+  period: v => {
+    if (!v) return '';
+    const d = new Date(v);
+    if (grain === 'week') return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    if (grain === 'month') return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+    return 'Q' + Math.ceil((d.getMonth() + 1) / 3) + ' \'' + String(d.getFullYear()).slice(2);
+  }
+};
+
+const g = n => n != null ? +n : 0;
+
+/* ── CHART DESTROY ── */
+function destroyCharts() {
+  Object.values(charts).forEach(c => { try { c.destroy(); } catch(e) {} });
+  charts = {};
+}
+
+/* ── CHART DEFAULTS ── */
+const CH = {
+  lineOpts: (yLabel) => ({
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { mode: 'index', intersect: false, backgroundColor: '#1A1E28', borderColor: 'rgba(255,255,255,0.08)', borderWidth: 1, titleColor: '#6B7185', bodyColor: '#E8EAF0', titleFont: { family: 'IBM Plex Mono', size: 10 }, bodyFont: { family: 'IBM Plex Mono', size: 11 } } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 }, autoSkip: false, maxRotation: 45 } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 }, callback: yLabel || (v => v) } }
+    }
+  }),
+  barOpts: () => ({
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1A1E28', borderColor: 'rgba(255,255,255,0.08)', borderWidth: 1, titleColor: '#6B7185', bodyColor: '#E8EAF0', titleFont: { family: 'IBM Plex Mono', size: 10 }, bodyFont: { family: 'IBM Plex Mono', size: 11 } } },
+    scales: {
+      x: { grid: { display: false }, ticks: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 }, autoSkip: false, maxRotation: 45 } },
+      y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 } } }
+    }
+  }),
+  hBarOpts: () => ({
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1A1E28', borderColor: 'rgba(255,255,255,0.08)', borderWidth: 1, bodyFont: { family: 'IBM Plex Mono', size: 11 } } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 } } },
+      y: { grid: { display: false }, ticks: { color: '#E8EAF0', font: { family: 'IBM Plex Mono', size: 10 } } }
+    }
+  }),
+};
+
+/* ── RENDER DISPATCHER ── */
+function render() {
+  destroyCharts();
+  const views = { overview: renderOverview, incidents: renderIncidents, fraud: renderFraud, risk: renderRisk, markets: renderMarkets };
+  (views[view] || renderOverview)();
+}
+
+/* ── KPI CARD ── */
+function kpiCard({ label, value, sub, color, delta, deltaClass }) {
+  const barColor = color || '#4F7FFF';
+  return `
+  <div class="kpi">
+    <div class="kpi-accent-bar" style="background:${barColor}"></div>
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-value" style="color:${barColor}">${value}</div>
+    ${delta ? `<div class="kpi-delta ${deltaClass || 'delta-neutral'}">${delta}</div>` : ''}
+    ${sub ? `<div class="kpi-sub" style="margin-top:4px">${sub}</div>` : ''}
+  </div>`;
+}
+
+/* ─────────── OVERVIEW ─────────── */
+function renderOverview() {
+  const k = data.kpi || {};
+  const trend = data.trend || [];
+  const src = data.by_source || [];
+  const typ = data.by_type || [];
+  const tm = data.top_markets || [];
+
+  const labels = trend.map(r => f.period(r.PERIOD || r.period));
+  const srcTotal = src.reduce((a, r) => a + g(r.CNT || r.cnt), 0);
+  const typTotal = typ.reduce((a, r) => a + g(r.CNT || r.cnt), 0);
+
+  document.getElementById('content').innerHTML = `
+  <div id="err-bar" class="err-bar"></div>
+
+  <div class="kpi-row">
+    ${kpiCard({ label: 'Total Incidents', value: f.n(k.TOTAL_INCIDENTS), sub: `Last ${lookback()} months`, color: '#4F7FFF' })}
+    ${kpiCard({ label: 'Scam Reports', value: f.n(k.TOTAL_SCAMS), sub: `${f.pct(g(k.TOTAL_SCAMS)/Math.max(g(k.TOTAL_INCIDENTS),1)*100)} of total`, color: '#F59E0B' })}
+    ${kpiCard({ label: 'Thefts', value: f.n(k.TOTAL_THEFTS), color: '#E05555' })}
+    ${kpiCard({ label: 'Vandalism', value: f.n(k.TOTAL_VANDALISM), color: '#A78BFA' })}
+    ${kpiCard({ label: 'Patrols Dispatched', value: f.n(k.TOTAL_PATROLS), sub: `${k.MARKETS_AFFECTED} markets`, color: '#34D399' })}
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Incident Volume</div>
+          <div class="panel-sub">by ${grain} — all types stacked</div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-swatch" style="background:#4F7FFF"></div>Total</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#F59E0B"></div>Scams</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#E05555"></div>Theft</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#A78BFA"></div>Vandalism</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:220px">
+          <canvas id="ch-trend"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Reports by Source</div>
+          <div class="panel-sub">who filed the report</div>
+        </div>
+        <span class="badge badge-blue">${f.n(srcTotal)} total</span>
+      </div>
+      <div class="panel-body">
+        <div class="source-list">
+          ${src.map(r => {
+            const n = r.SOURCE || r.source || '—';
+            const cnt = g(r.CNT || r.cnt);
+            const pct = srcTotal > 0 ? (cnt / srcTotal * 100) : 0;
+            return `<div class="source-row">
+              <div class="source-name">${n.replace(/_/g,' ')}</div>
+              <div class="source-bg"><div class="source-fill" style="width:${pct.toFixed(1)}%"></div></div>
+              <div class="source-val">${f.n(cnt)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Incident Types</div>
+          <div class="panel-sub">top ${typ.length} categories</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:${Math.max(160, typ.length * 26 + 40)}px">
+          <canvas id="ch-type"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Top Markets by Volume</div>
+          <div class="panel-sub">incident count — last ${lookback()} months</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:${Math.max(180, tm.length * 24 + 40)}px">
+          <canvas id="ch-markets"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  /* Trend chart */
+  charts.trend = new Chart(document.getElementById('ch-trend'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Scams', data: trend.map(r => g(r.SCAMS||r.scams)), backgroundColor: '#F59E0B', stack: 's', borderRadius: 2 },
+        { label: 'Theft', data: trend.map(r => g(r.THEFTS||r.thefts)), backgroundColor: '#E05555', stack: 's', borderRadius: 2 },
+        { label: 'Vandalism', data: trend.map(r => g(r.VANDALISM||r.vandalism)), backgroundColor: '#A78BFA', stack: 's', borderRadius: 2 },
+        { label: 'Other', data: trend.map(r => {
+          const t = g(r.TOTAL||r.total), s = g(r.SCAMS||r.scams), th = g(r.THEFTS||r.thefts), v = g(r.VANDALISM||r.vandalism);
+          return Math.max(0, t - s - th - v);
+        }), backgroundColor: '#3D4259', stack: 's', borderRadius: 2 },
+      ]
+    },
+    options: { ...CH.barOpts(), plugins: { ...CH.barOpts().plugins, tooltip: { ...CH.barOpts().plugins.tooltip, mode: 'index', intersect: false } }, scales: { ...CH.barOpts().scales, x: { ...CH.barOpts().scales.x, stacked: true }, y: { ...CH.barOpts().scales.y, stacked: true } } }
+  });
+
+  /* Type hbar */
+  charts.type = new Chart(document.getElementById('ch-type'), {
+    type: 'bar',
+    data: {
+      labels: typ.map(r => (r.INCIDENT_TYPE||r.incident_type||'').replace(/_/g,' ')),
+      datasets: [{ data: typ.map(r => g(r.CNT||r.cnt)), backgroundColor: '#4F7FFF', borderRadius: 3 }]
+    },
+    options: CH.hBarOpts()
+  });
+
+  /* Markets hbar */
+  charts.mkts = new Chart(document.getElementById('ch-markets'), {
+    type: 'bar',
+    data: {
+      labels: tm.map(r => r.MARKET_NAME || r.market_name || ''),
+      datasets: [{ data: tm.map(r => g(r.CNT||r.cnt)), backgroundColor: '#4F7FFF', borderRadius: 3 }]
+    },
+    options: CH.hBarOpts()
+  });
+}
+
+/* ─────────── INCIDENTS ─────────── */
+function renderIncidents() {
+  const k = data.kpi || {};
+  const trend = data.trend || [];
+  const states = data.state_breakdown || [];
+  const tiers = data.tier_breakdown || [];
+  const moe = data.mode_of_entry || [];
+  const src = data.by_source || [];
+  const labels = trend.map(r => f.period(r.PERIOD || r.period));
+  const tierColors = ['#34D399','#4F7FFF','#F59E0B','#E05555','#A78BFA','#EC4899','#06B6D4','#84CC16'];
+  const tierMax = Math.max(...tiers.map(r => g(r.CNT||r.cnt)), 1);
+  const srcTotal = src.reduce((a, r) => a + g(r.CNT||r.cnt), 0);
+
+  document.getElementById('content').innerHTML = `
+  <div id="err-bar" class="err-bar"></div>
+
+  <div class="kpi-row">
+    ${kpiCard({ label: 'Total Incidents', value: f.n(k.TOTAL_INCIDENTS), color: '#4F7FFF' })}
+    ${kpiCard({ label: 'Scam Indicators', value: f.n(k.TOTAL_SCAMS), color: '#F59E0B' })}
+    ${kpiCard({ label: 'Move-Ins', value: f.n(k.TOTAL_MOVE_INS), color: '#E05555' })}
+    ${kpiCard({ label: 'Patrols', value: f.n(k.TOTAL_PATROLS), color: '#34D399' })}
+    ${kpiCard({ label: 'Vandalism', value: f.n(k.TOTAL_VANDALISM), color: '#A78BFA' })}
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Incident Trend</div><div class="panel-sub">${grain}ly volume</div></div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="ch-inc-trend"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Status Breakdown</div><div class="panel-sub">current workflow state</div></div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="ch-states"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Severity Tiers</div><div class="panel-sub">HIGHEST_TIER_SPECIFIC — 0 = lowest severity</div></div>
+      </div>
+      <div class="panel-body">
+        <div class="tier-row">
+          ${tiers.map((r, i) => {
+            const tier = r.TIER ?? r.tier;
+            const cnt = g(r.CNT || r.cnt);
+            const pct = cnt / tierMax;
+            const col = tierColors[i % tierColors.length];
+            return `<div class="tier-item">
+              <div class="tier-label">Tier ${tier ?? '?'}</div>
+              <div class="tier-bar-bg"><div class="tier-bar-fill" style="width:${(pct*100).toFixed(1)}%;background:${col}"></div></div>
+              <div class="tier-count">${f.n(cnt)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Mode of Entry</div><div class="panel-sub">how unauthorized access occurred</div></div>
+      </div>
+      <div class="panel-body">
+        <div class="source-list">
+          ${(() => {
+            const moeTotal = moe.reduce((a,r) => a + g(r.CNT||r.cnt), 0);
+            return moe.map(r => {
+              const n = (r.MODE_OF_ENTRY||r.mode_of_entry||'unknown').replace(/_/g,' ');
+              const cnt = g(r.CNT||r.cnt);
+              const pct = moeTotal > 0 ? cnt/moeTotal*100 : 0;
+              return `<div class="source-row">
+                <div class="source-name">${n}</div>
+                <div class="source-bg"><div class="source-fill" style="width:${pct.toFixed(1)}%"></div></div>
+                <div class="source-val">${f.n(cnt)}</div>
+              </div>`;
+            }).join('');
+          })()}
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  charts.incTrend = new Chart(document.getElementById('ch-inc-trend'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Incidents', data: trend.map(r => g(r.TOTAL||r.total)),
+        borderColor: '#4F7FFF', backgroundColor: 'rgba(79,127,255,0.1)',
+        borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#4F7FFF', fill: true, tension: 0.35
+      }]
+    },
+    options: CH.lineOpts()
+  });
+
+  const stateColors = { reported: '#4F7FFF', investigating: '#F59E0B', responding: '#A78BFA', resolved: '#34D399', wont_fix: '#3D4259' };
+  charts.states = new Chart(document.getElementById('ch-states'), {
+    type: 'doughnut',
+    data: {
+      labels: states.map(r => r.STATUS || r.status || ''),
+      datasets: [{
+        data: states.map(r => g(r.CNT || r.cnt)),
+        backgroundColor: states.map(r => stateColors[r.STATUS||r.status] || '#6B7185'),
+        borderWidth: 0, hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '65%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 }, boxWidth: 8, padding: 10 } },
+        tooltip: { backgroundColor: '#1A1E28', bodyFont: { family: 'IBM Plex Mono' } }
+      }
+    }
+  });
+}
+
+/* ─────────── FRAUD ─────────── */
+function renderFraud() {
+  const k = data.kpi || {};
+  const scamTrend = data.scam_trend || [];
+  const scamTypes = data.scam_types || [];
+  const scamMarkets = data.scam_by_market || [];
+  const trust = data.customer_trust || [];
+  const labels = scamTrend.map(r => f.period(r.PERIOD || r.period));
+  const stMax = Math.max(...scamMarkets.map(r => g(r.SCAMS||r.scams)), 1);
+
+  document.getElementById('content').innerHTML = `
+  <div id="err-bar" class="err-bar"></div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    ${kpiCard({ label: 'Scam Reports', value: f.n(k.SCAM_REPORTS), color: '#F59E0B', sub: `last ${lookback()} months` })}
+    ${kpiCard({ label: 'Scam Rate', value: f.pct(k.SCAM_PCT), color: '#E05555' })}
+    ${kpiCard({ label: 'Total Incidents', value: f.n(k.TOTAL_INCIDENTS), color: '#4F7FFF' })}
+    ${kpiCard({ label: 'Theft Reports', value: f.n(k.THEFT_REPORTS), color: '#A78BFA' })}
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Scam & Theft Trend</div><div class="panel-sub">${grain}ly — rental scams vs thefts</div></div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-swatch" style="background:#F59E0B"></div>Scams</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#E05555"></div>Theft</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="ch-scam-trend"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Scam Sub-Types</div><div class="panel-sub">breakdown of rental & services scams</div></div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="ch-scam-types"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Scam Volume by Market</div><div class="panel-sub">top markets — scam count + rate</div></div>
+      </div>
+      <div class="panel-body">
+        <div class="source-list">
+          ${scamMarkets.map(r => {
+            const scams = g(r.SCAMS||r.scams);
+            const pct = scams / stMax * 100;
+            const rate = g(r.SCAM_RATE||r.scam_rate);
+            return `<div class="source-row">
+              <div class="source-name">${r.MARKET_NAME||r.market_name||'—'}</div>
+              <div class="source-bg"><div class="source-fill" style="width:${pct.toFixed(1)}%;background:#F59E0B"></div></div>
+              <div class="source-val">${f.n(scams)} <span style="color:var(--muted)">(${rate.toFixed(0)}%)</span></div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Customer Risk Signals</div><div class="panel-sub">Telesign + Ekata scores by phone type</div></div>
+      </div>
+      <div class="panel-body">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Phone Type</th>
+              <th>Count</th>
+              <th>Avg Telesign</th>
+              <th>Avg Ekata</th>
+              <th>High-Risk CT</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${trust.map(r => {
+              const ts = g(r.AVG_TELESIGN || r.avg_telesign);
+              const tsColor = ts > 500 ? 'var(--red)' : ts > 300 ? 'var(--amber)' : 'var(--green)';
+              return `<tr>
+                <td><span class="type-pill" style="background:rgba(79,127,255,0.1);color:var(--accent)">${r.PHONE_TYPE||r.phone_type||'—'}</span></td>
+                <td>${f.n(r.CNT||r.cnt)}</td>
+                <td style="color:${tsColor};font-family:var(--font-mono);font-size:11px">${ts.toFixed(0)}</td>
+                <td style="font-family:var(--font-mono);font-size:11px">${g(r.AVG_EKATA||r.avg_ekata).toFixed(0)}</td>
+                <td style="color:var(--red);font-family:var(--font-mono);font-size:11px">${f.n(r.HIGH_RISK_CT||r.high_risk_ct)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  `;
+
+  charts.scamTrend = new Chart(document.getElementById('ch-scam-trend'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Scams', data: scamTrend.map(r => g(r.RENTAL_SCAMS||r.rental_scams)), borderColor: '#F59E0B', backgroundColor: 'rgba(245,158,11,0.1)', borderWidth: 2, pointRadius: 3, fill: true, tension: 0.35 },
+        { label: 'Theft', data: scamTrend.map(r => g(r.THEFTS||r.thefts)), borderColor: '#E05555', backgroundColor: 'rgba(224,85,85,0.08)', borderWidth: 2, pointRadius: 3, fill: true, tension: 0.35 },
+      ]
+    },
+    options: CH.lineOpts()
+  });
+
+  const stColors = ['#F59E0B','#F6C453','#E0A030','#D48020','#C86010','#BC4000'];
+  charts.scamTypes = new Chart(document.getElementById('ch-scam-types'), {
+    type: 'doughnut',
+    data: {
+      labels: scamTypes.map(r => (r.INCIDENT_TYPE||r.incident_type||'').replace(/scam_/g,'').replace(/_/g,' ')),
+      datasets: [{ data: scamTypes.map(r => g(r.CNT||r.cnt)), backgroundColor: stColors, borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 }, boxWidth: 8, padding: 8 } },
+        tooltip: { backgroundColor: '#1A1E28', bodyFont: { family: 'IBM Plex Mono' } }
+      }
+    }
+  });
+}
+
+/* ─────────── RISK ASSESSMENTS ─────────── */
+function renderRisk() {
+  const ra = data.ra_summary || [];
+  const raTrend = data.ra_trend || [];
+  const flip = data.flip_risk || {};
+  const bands = data.home_risk_scores || [];
+  const sessions = data.session_reviews || [];
+  const labels = raTrend.map(r => f.period(r.PERIOD || r.period));
+  const bandColors = { 'Low (<5%)': '#34D399', 'Medium (5-15%)': '#4F7FFF', 'High (15-30%)': '#F59E0B', 'Very High (30%+)': '#E05555' };
+  const sesMax = Math.max(...sessions.map(r => g(r.CNT||r.cnt)), 1);
+
+  const totalRA = ra.reduce((a, r) => a + g(r.CNT||r.cnt), 0);
+  const totalEsc = ra.reduce((a, r) => a + g(r.ESCALATED||r.escalated), 0);
+
+  document.getElementById('content').innerHTML = `
+  <div id="err-bar" class="err-bar"></div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    ${kpiCard({ label: 'Risk Assessments', value: f.n(totalRA), sub: `last ${lookback()} months`, color: '#4F7FFF' })}
+    ${kpiCard({ label: 'Escalations', value: f.n(totalEsc), sub: `${f.pct(totalEsc/Math.max(totalRA,1)*100)} escalation rate`, color: '#E05555' })}
+    ${kpiCard({ label: 'Homes w/ Prior Incident', value: f.pct(g(flip.HAD_INCIDENT||flip.had_incident)/Math.max(g(flip.TOTAL_HOMES||flip.total_homes),1)*100), sub: `of ${f.n(flip.TOTAL_HOMES||flip.total_homes)} homes tracked`, color: '#F59E0B' })}
+    ${kpiCard({ label: 'Repeat Incident Rate', value: f.pct(g(flip.REPEAT_INCIDENT||flip.repeat_incident)/Math.max(g(flip.TOTAL_HOMES||flip.total_homes),1)*100), color: '#A78BFA' })}
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Assessment Volume + Escalations</div><div class="panel-sub">${grain}ly</div></div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-swatch" style="background:#4F7FFF"></div>Total</div>
+          <div class="legend-item"><div class="legend-swatch" style="background:#E05555"></div>Escalated</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="ch-ra-trend"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Home Risk Score Bands</div><div class="panel-sub">est. first incident probability — current inventory</div></div>
+      </div>
+      <div class="panel-body">
+        <div style="position:relative;width:100%;height:200px">
+          <canvas id="ch-risk-bands"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Escalation Categories</div><div class="panel-sub">risk assessment outcomes</div></div>
+      </div>
+      <div class="panel-body">
+        <table class="data-table">
+          <thead>
+            <tr><th>Category</th><th>Assessments</th><th>Escalated</th><th>Avg Score</th></tr>
+          </thead>
+          <tbody>
+            ${ra.map(r => {
+              const cat = (r.ESCALATION_CATEGORY||r.escalation_category||'—').replace(/_/g,' ');
+              const cnt = g(r.CNT||r.cnt);
+              const esc = g(r.ESCALATED||r.escalated);
+              const score = g(r.AVG_SCORE||r.avg_score);
+              const scoreCol = score > 0.6 ? 'var(--red)' : score > 0.3 ? 'var(--amber)' : 'var(--green)';
+              return `<tr>
+                <td style="font-weight:500">${cat}</td>
+                <td>${f.n(cnt)}</td>
+                <td>${esc > 0 ? `<span style="color:var(--red)">${f.n(esc)}</span>` : '—'}</td>
+                <td style="color:${scoreCol}">${f.score(score)}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div><div class="panel-title">Session Review Likeliness</div><div class="panel-sub">AI-classified session incident probability</div></div>
+      </div>
+      <div class="panel-body">
+        <div class="source-list">
+          ${sessions.map(r => {
+            const n = (r.INCIDENT_LIKELINESS||r.incident_likeliness||'—').replace(/_/g,' ');
+            const cnt = g(r.CNT||r.cnt);
+            const pct = cnt / sesMax * 100;
+            const col = n.includes('high') ? '#E05555' : n.includes('medium') ? '#F59E0B' : '#34D399';
+            return `<div class="source-row">
+              <div class="source-name">${n}</div>
+              <div class="source-bg"><div class="source-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+              <div class="source-val">${f.n(cnt)}</div>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+  `;
+
+  charts.raTrend = new Chart(document.getElementById('ch-ra-trend'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Total', data: raTrend.map(r => g(r.TOTAL||r.total)), backgroundColor: '#4F7FFF', borderRadius: 3 },
+        { label: 'Escalated', data: raTrend.map(r => g(r.ESCALATED||r.escalated)), backgroundColor: '#E05555', borderRadius: 3 },
+      ]
+    },
+    options: { ...CH.barOpts(), plugins: { ...CH.barOpts().plugins, legend: { display: false } } }
+  });
+
+  charts.riskBands = new Chart(document.getElementById('ch-risk-bands'), {
+    type: 'doughnut',
+    data: {
+      labels: bands.map(r => r.RISK_BAND || r.risk_band || ''),
+      datasets: [{
+        data: bands.map(r => g(r.HOMES||r.homes)),
+        backgroundColor: bands.map(r => bandColors[r.RISK_BAND||r.risk_band] || '#6B7185'),
+        borderWidth: 0, hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      plugins: {
+        legend: { position: 'right', labels: { color: '#6B7185', font: { family: 'IBM Plex Mono', size: 10 }, boxWidth: 8, padding: 8 } },
+        tooltip: { backgroundColor: '#1A1E28', bodyFont: { family: 'IBM Plex Mono' } }
+      }
+    }
+  });
+}
+
+/* ─────────── MARKETS ─────────── */
+function renderMarkets() {
+  const mkt = data.market_detail || [];
+  const k = data.kpi || {};
+  const maxTotal = Math.max(...mkt.map(r => g(r.TOTAL||r.total)), 1);
+
+  document.getElementById('content').innerHTML = `
+  <div id="err-bar" class="err-bar"></div>
+
+  <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+    ${kpiCard({ label: 'Total Incidents', value: f.n(k.TOTAL||k.total), color: '#4F7FFF' })}
+    ${kpiCard({ label: 'Scam Reports', value: f.n(k.SCAMS||k.scams), color: '#F59E0B' })}
+    ${kpiCard({ label: 'Thefts', value: f.n(k.THEFTS||k.thefts), color: '#E05555' })}
+    ${kpiCard({ label: 'Patrols', value: f.n(k.PATROLS||k.patrols), color: '#34D399' })}
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div><div class="panel-title">Market Incident Breakdown</div><div class="panel-sub">last ${lookback()} months — all active markets</div></div>
+      <span class="badge badge-blue">${mkt.length} markets</span>
+    </div>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Market</th>
+          <th>Total</th>
+          <th>Scams</th>
+          <th>Thefts</th>
+          <th>Vandalism</th>
+          <th>Move-Ins</th>
+          <th>Patrols</th>
+          <th>Scam Rate</th>
+          <th>Volume</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${mkt.map(r => {
+          const tot = g(r.TOTAL||r.total);
+          const scams = g(r.SCAMS||r.scams);
+          const rate = tot > 0 ? (scams / tot * 100) : 0;
+          const barPct = tot / maxTotal * 100;
+          const rateCol = rate > 30 ? 'var(--red)' : rate > 15 ? 'var(--amber)' : 'var(--muted)';
+          return `<tr>
+            <td><div class="market-cell"><div class="market-dot"></div>${r.MARKET_NAME||r.market_name||'—'}</div></td>
+            <td>${f.n(tot)}</td>
+            <td style="color:var(--amber)">${f.n(scams)}</td>
+            <td style="color:var(--red)">${f.n(r.THEFTS||r.thefts)}</td>
+            <td>${f.n(r.VANDALISM||r.vandalism)}</td>
+            <td>${f.n(r.MOVE_INS||r.move_ins)}</td>
+            <td>${f.n(r.PATROLS||r.patrols)}</td>
+            <td style="color:${rateCol}">${rate.toFixed(1)}%</td>
+            <td>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar-bg"><div class="risk-bar-fill" style="width:${barPct.toFixed(1)}%;background:var(--accent)"></div></div>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+  `;
+}
+
+/* ── LOADING / ERROR ── */
+function showLoader() { document.getElementById('loader').classList.add('on'); }
+function hideLoader() { document.getElementById('loader').classList.remove('on'); }
+
+function showErr(msg) {
+  const b = document.getElementById('err-bar');
+  if (b) { b.textContent = '⚠ ' + msg; b.classList.add('on'); }
+}
+
+function clearErr() {
+  const b = document.getElementById('err-bar');
+  if (b) b.classList.remove('on');
+}
+
+function renderSkel() {
+  document.getElementById('content').innerHTML = `
+    <div id="err-bar" class="err-bar on">Snowflake connection unavailable. Ensure the Snowflake MCP is active.</div>
+    <div class="kpi-row">
+      ${Array(5).fill(`<div class="kpi"><div class="skel" style="height:10px;width:60%;margin-bottom:12px"></div><div class="skel" style="height:28px;width:40%"></div></div>`).join('')}
+    </div>
+    <div class="panel" style="height:280px;display:flex;align-items:center;justify-content:center">
+      <div style="text-align:center;color:var(--faint)">
+        <div style="font-family:var(--font-mono);font-size:13px;margin-bottom:6px">no data</div>
+        <div style="font-size:11px;color:var(--muted)">Check Snowflake connection and refresh</div>
+      </div>
+    </div>`;
+}
+
+/* ── INIT ── */
+load();
+</script>
+</body>
+</html>
